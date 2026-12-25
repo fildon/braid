@@ -1,13 +1,26 @@
-import { type Braid, handleCrossingRequest } from "./braid";
+import { createBraid, handleCrossingRequest } from "./braid";
+import { createGaps, drawRopes } from "./render";
 
 document.addEventListener("DOMContentLoaded", () => {
-  let braid: Braid = {
-    length: 10,
-    ropes: 10,
-    crossings: new Set(),
+  const ropes = document.querySelector<SVGGElement>("#ropes")!;
+  const gapGroup = document.querySelector<SVGGElement>("#gaps")!;
+
+  let braid = createBraid();
+
+  const gaps = createGaps(braid, gapGroup, (location) => {
+    const updated = handleCrossingRequest(braid, location);
+    if (!updated) return;
+    braid = updated;
+    paint();
+  });
+
+  const paint = () => {
+    drawRopes(braid, ropes);
+    for (const { element, location } of gaps) {
+      const blocked = handleCrossingRequest(braid, location) === null;
+      element.setAttribute("aria-disabled", `${blocked}`);
+    }
   };
-  // TODO register click handlers
-  // click handlers should update state
-  // and trigger a repaint of state to screen
-  console.log("hello");
+
+  paint();
 });

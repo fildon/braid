@@ -1,11 +1,17 @@
 {
+  "name": "braid",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.10.0",
   "scripts": {
     "prebuild": "shx rm -rf dist",
-    "build": "npm run build:ts && npm run build:static",
+    "build": "pnpm run build:ts && pnpm run build:static",
     "build:ts": "esbuild src/index.ts --bundle --outfile=dist/index.js",
-    "build:static": "shx cp -r ./static/. ./dist/"
+    "build:static": "shx mkdir -p dist && shx cp -r ./static/. ./dist/",
+    "dev": "pnpm run build:static && esbuild src/index.ts --bundle --outfile=dist/index.js --servedir=dist",
+    "test": "node --test src/braid.test.ts"
   },
-  "dependencies": {
+  "devDependencies": {
     "esbuild": "^0.23.0",
     "shx": "^0.3.4"
   }

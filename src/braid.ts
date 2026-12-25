@@ -92,7 +92,7 @@ const removeCrossing = (
   newBraid.crossings = new Set(
     [...newBraid.crossings].filter(
       (crossing) =>
-        crossing.rowIndex === rowIndex && crossing.colIndex === colIndex
+        !(crossing.rowIndex === rowIndex && crossing.colIndex === colIndex)
     )
   );
   return newBraid;
@@ -154,4 +154,23 @@ export const handleCrossingRequest = (
 
   // There is a Z crossing
   return removeCrossing(rowIndex, colIndex, braid);
+};
+
+/**
+ * Work out which rope is in which column, at the top of every row.
+ *
+ * Ropes are numbered by their starting column.
+ * The result has one more entry than the braid has rows,
+ * since the last entry is the order in which ropes leave the bottom.
+ */
+export const getRopeOrders = (braid: Braid): number[][] => {
+  const orders = [Array.from({ length: braid.ropes }, (_, i) => i)];
+  for (let rowIndex = 0; rowIndex < braid.length; rowIndex++) {
+    const next = [...orders[rowIndex]];
+    for (const { rowIndex: row, colIndex: col } of braid.crossings) {
+      if (row === rowIndex) [next[col], next[col + 1]] = [next[col + 1], next[col]];
+    }
+    orders.push(next);
+  }
+  return orders;
 };
